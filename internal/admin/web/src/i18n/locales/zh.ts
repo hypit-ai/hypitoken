@@ -459,9 +459,9 @@ export default {
       desktopGuide: "查看桌面端配置教程",
       cliOptional: "使用 Codex CLI？展开终端配置",
       oneClick: "一键接入",
-      codexDiscoveryHint: "CC Switch 会保留服务商设置，但不导入全局功能开关。首次接入时，请将下面设置合并到 Codex config.toml 已有的 [features] 表，或使用下方完整手动配置。",
-      oneClickHint:
-        "通过 CC Switch 导入客户端连接配置，需要先安装 CC Switch 桌面应用。",
+      codexDiscoveryHint:
+        "CC Switch 会保留服务商设置，但不导入全局功能开关。首次接入时，请将下面设置合并到 Codex config.toml 已有的 [features] 表，或使用下方完整手动配置。",
+      oneClickHint: "通过 CC Switch 导入客户端连接配置，需要先安装 CC Switch 桌面应用。",
       openInCCSwitch: "在 CC Switch 中打开",
       ccNothingHappened: "点了没反应？",
       ccNothingHappenedHint:

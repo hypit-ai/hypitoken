@@ -477,9 +477,9 @@ export default {
       desktopGuide: "Desktop setup guide",
       cliOptional: "Using Codex CLI? Show terminal setup",
       oneClick: "One-click setup",
-      codexDiscoveryHint: "CC Switch preserves provider settings but filters global feature flags. For first-time setup, merge this setting into the existing [features] table in Codex config.toml, or use the complete manual setup below.",
-      oneClickHint:
-        "Import client connection settings with the CC Switch desktop app.",
+      codexDiscoveryHint:
+        "CC Switch preserves provider settings but filters global feature flags. For first-time setup, merge this setting into the existing [features] table in Codex config.toml, or use the complete manual setup below.",
+      oneClickHint: "Import client connection settings with the CC Switch desktop app.",
       openInCCSwitch: "Open in CC Switch",
       ccNothingHappened: "Nothing happened?",
       ccNothingHappenedHint:

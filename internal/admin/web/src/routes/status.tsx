@@ -215,7 +215,10 @@ function ProviderPill({ operational }: { operational: ProviderMon["operational"]
   const { t } = useTranslation();
   if (operational === "operational" || operational === "unknown")
     return (
-      <span title={operational === "unknown" ? t("status.noSample") : undefined} className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-mono uppercase tracking-wider text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400">
+      <span
+        title={operational === "unknown" ? t("status.noSample") : undefined}
+        className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-mono uppercase tracking-wider text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400"
+      >
         {t(operational === "unknown" ? "status.pillHealthy" : "status.pillOperational")}
       </span>
     );

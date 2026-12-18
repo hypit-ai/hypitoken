@@ -8,14 +8,14 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { ArrowRightLeft, Check, Copy, MessageSquare, Terminal } from "lucide-react";
 import { useId, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   buildCCSwitchURL,
-  CC_SWITCH_CODEX_MODEL,
   buildCherryStudioURL,
+  CC_SWITCH_CODEX_MODEL,
   claudeCodeConfig,
   claudeCodeEnv,
   claudeCodeInstall,
@@ -59,8 +59,7 @@ export interface OnboardingLabels {
 
 const DEFAULT_LABELS: OnboardingLabels = {
   oneClick: "One-click setup",
-  oneClickHint:
-    "Import client connection settings with the CC Switch desktop app.",
+  oneClickHint: "Import client connection settings with the CC Switch desktop app.",
   openInCCSwitch: "Open in CC Switch",
   ccNothingHappened: "Nothing happened?",
   ccNothingHappenedHint:
@@ -68,7 +67,8 @@ const DEFAULT_LABELS: OnboardingLabels = {
   ccCopyLink: "Copy import link",
   ccGetApp: "Get CC Switch",
   primaryModel: "Primary model",
-  codexDiscoveryHint: "CC Switch preserves provider settings but filters global feature flags. For first-time setup, merge this setting into the existing [features] table in your Codex config.toml, or use the complete manual setup below.",
+  codexDiscoveryHint:
+    "CC Switch preserves provider settings but filters global feature flags. For first-time setup, merge this setting into the existing [features] table in your Codex config.toml, or use the complete manual setup below.",
   orManual: "or configure manually",
   desktopTitle: "Codex Desktop App",
   desktopHint:
@@ -201,7 +201,11 @@ function CCSwitchCard({
               required
             />
             <p className="text-xs text-muted-foreground">{L.codexDiscoveryHint}</p>
-            <CodeBlock code={"[features]\napi_key_model_discovery = true"} copyLabel={L.copy} copiedLabel={L.copied} />
+            <CodeBlock
+              code={"[features]\napi_key_model_discovery = true"}
+              copyLabel={L.copy}
+              copiedLabel={L.copied}
+            />
           </>
         )}
         <a
