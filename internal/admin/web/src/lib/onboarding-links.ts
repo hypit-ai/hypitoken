@@ -1,0 +1,239 @@
+// ─────────────────────────────────────────────────────────────────────────
+// Shared client-onboarding logic. Pure TypeScript, no React / i18n / UI deps
+// so it can be kept BYTE-IDENTICAL across the sibling gateways
+// (hypitoken + CPA-Claude). If you edit one copy, sync the other:
+//   hypitoken: internal/admin/web/src/lib/onboarding-links.ts
+//   CPA-Claude: internal/admin/web/src/lib/onboarding-links.ts
+//
+// It builds the one-click deep links (CC Switch, Cherry Studio) and the manual
+// config snippets (Claude Code settings.json, Codex config.toml + auth.json)
+// for a given gateway base URL + user token.
+// ─────────────────────────────────────────────────────────────────────────
+
+export type OnboardingOS = "macOS" | "Windows" | "Linux";
+export type OnboardingTool = "claude-code" | "codex";
+
+export interface OnboardingConfig {
+  /** User's gateway token, used verbatim (already carries its sk- / sk-cpa- prefix). */
+  token: string;
+  /**
+   * Gateway root URL WITHOUT a trailing /v1, e.g. "https://api.novadiffusion.com".
+   * Anthropic (Claude Code) uses this as-is; Codex derives `${base}/v1`.
+   */
+  baseUrl: string;
+  /** Display name for the provider inside client apps. Defaults to "New API". */
+  providerName?: string;
+}
+
+const DEFAULT_PROVIDER = "New API";
+
+// Current upstreams do not return server-side auto-mode verdicts. Use Claude
+// Code's real local classifier to avoid repeated server-fallback notices.
+// This preserves auto-mode safety checks; local classifier requests still bill.
+const CLAUDE_AUTO_MODE_SERVER = "0";
+
+/** Strip any trailing slash(es) so we never emit "https://host//v1". */
+function trimBase(baseUrl: string): string {
+  return baseUrl.replace(/\/+$/, "");
+}
+
+/** Anthropic base URL for Claude Code — the gateway root, no /v1 suffix. */
+export function claudeBaseUrl(cfg: OnboardingConfig): string {
+  return trimBase(cfg.baseUrl);
+}
+
+/** OpenAI/Codex base URL — gateway root + /v1. */
+export function codexBaseUrl(cfg: OnboardingConfig): string {
+  return `${trimBase(cfg.baseUrl)}/v1`;
+}
+
+// ── Deep links ───────────────────────────────────────────────────────────
+
+export const CC_SWITCH_CODEX_MODEL = "gpt-6.3-astra";
+
+export interface CCSwitchOptions {
+  name?: string;
+  /** Optional primary model for Codex. Claude always uses the client's selection. */
+  model?: string;
+}
+
+/**
+ * CC Switch import link. CC Switch is a desktop tool that writes the client's
+ * config file (~/.claude/settings.json or ~/.codex/config.toml) on the user's
+ * behalf, so a single click provisions Claude Code / Codex with zero manual
+ * editing.
+ *
+ * `app` selects which client to configure. Codex needs the /v1 endpoint;
+ * Claude uses the bare gateway root.
+ *
+ * Parameter names and the ccswitch://v1/import shape are fixed by CC Switch's
+ * own parser (src-tauri/src/deeplink/parser.rs). `resource`, `app` and `name`
+ * are the only ones it hard-requires at parse time, but the provider importer
+ * additionally rejects a request with no `apiKey`, `endpoint` or `homepage`,
+ * so all six are always sent.
+ */
+export function buildCCSwitchURL(
+  cfg: OnboardingConfig,
+  app: "claude" | "codex",
+  opts?: CCSwitchOptions,
+): string {
+  const base = trimBase(cfg.baseUrl);
+  const endpoint = app === "codex" ? `${base}/v1` : base;
+
+  const params = new URLSearchParams();
+  params.set("resource", "provider");
+  params.set("app", app);
+  params.set("name", opts?.name || cfg.providerName || DEFAULT_PROVIDER);
+  params.set("endpoint", endpoint);
+  params.set("apiKey", cfg.token);
+
+  if (app === "codex") {
+    const model = opts?.model ?? CC_SWITCH_CODEX_MODEL;
+    if (model) params.set("model", model);
+    params.set("config", toBase64(JSON.stringify({ config: codexConfigToml(cfg, model) })));
+  }
+
+  params.set("homepage", base);
+  params.set("enabled", "true");
+  return `ccswitch://v1/import?${params.toString()}`;
+}
+
+/**
+ * Hand a custom-scheme URL to the OS.
+ *
+ * `window.open(url, "_blank")` — what this used to do, and what several other
+ * gateways still do — is the wrong tool. It asks the browser for a new
+ * BROWSING CONTEXT and then navigates that context to a scheme the browser
+ * cannot render, so the reliable outcome is a blank tab left behind, and the
+ * unreliable outcome is the popup blocker or the external-protocol guard
+ * dropping it with no message at all. Assigning location.href keeps the
+ * handoff on the current page, where the click's user activation still counts.
+ *
+ * There is no success signal to observe — the navigation is handled entirely
+ * outside the page — so callers must show a fallback rather than assume it
+ * worked.
+ */
+export function openDeepLink(url: string): void {
+  if (typeof window === "undefined") return;
+  window.location.href = url;
+}
+
+/** UTF-8-safe base64 for client import payloads (falls back for old runtimes). */
+function toBase64(value: string): string {
+  if (typeof btoa === "function") {
+    // Provider names and custom model aliases may contain non-ASCII characters.
+    return btoa(unescape(encodeURIComponent(value)));
+  }
+  return "";
+}
+
+/**
+ * Cherry Studio import link. Cherry Studio is a chat GUI; importing registers
+ * this gateway as an OpenAI-compatible provider pointed at the /v1 endpoint.
+ */
+export function buildCherryStudioURL(cfg: OnboardingConfig): string {
+  const payload = {
+    id: "new-api",
+    baseUrl: codexBaseUrl(cfg),
+    apiKey: cfg.token,
+  };
+  const encoded = encodeURIComponent(toBase64(JSON.stringify(payload)));
+  return `cherrystudio://providers/api-keys?v=1&data=${encoded}`;
+}
+
+// ── Manual snippets ──────────────────────────────────────────────────────
+
+export function claudeCodeInstall(os: OnboardingOS): string {
+  switch (os) {
+    case "Windows":
+      return `irm https://claude.ai/install.ps1 | iex`;
+    default:
+      return `curl -fsSL https://claude.ai/install.sh | bash`;
+  }
+}
+
+/**
+ * Shell environment variables — the fastest path: paste into a terminal, then
+ * run `claude` in the same session. Ephemeral (only that shell) but zero files
+ * touched. bash/zsh use `export`; PowerShell uses `$env:`.
+ */
+export function claudeCodeEnv(cfg: OnboardingConfig, os: OnboardingOS): string {
+  const base = claudeBaseUrl(cfg);
+  if (os === "Windows") {
+    return `$env:ANTHROPIC_BASE_URL="${base}"
+$env:ANTHROPIC_AUTH_TOKEN="${cfg.token}"
+$env:CLAUDE_CODE_AUTO_MODE_SERVER="${CLAUDE_AUTO_MODE_SERVER}"`;
+  }
+  return `export ANTHROPIC_BASE_URL="${base}"
+export ANTHROPIC_AUTH_TOKEN="${cfg.token}"
+export CLAUDE_CODE_AUTO_MODE_SERVER="${CLAUDE_AUTO_MODE_SERVER}"`;
+}
+
+/** ~/.claude/settings.json writer, per OS shell. */
+export function claudeCodeConfig(cfg: OnboardingConfig, os: OnboardingOS): string {
+  const base = claudeBaseUrl(cfg);
+  const json = `{
+  "env": {
+    "ANTHROPIC_BASE_URL": "${base}",
+    "ANTHROPIC_AUTH_TOKEN": "${cfg.token}",
+    "CLAUDE_CODE_AUTO_MODE_SERVER": "${CLAUDE_AUTO_MODE_SERVER}"
+  }
+}`;
+  if (os === "Windows") {
+    return `New-Item -ItemType Directory -Force "$env:USERPROFILE\\.claude"
+@'
+${json}
+'@ | Set-Content "$env:USERPROFILE\\.claude\\settings.json"`;
+  }
+  return `mkdir -p ~/.claude
+cat > ~/.claude/settings.json <<'EOF'
+${json}
+EOF`;
+}
+
+export function codexInstall(os: OnboardingOS): string {
+  if (os === "Windows") {
+    return `# WSL2 (recommended):
+wsl --install
+# Then inside Ubuntu:
+npm install -g @openai/codex`;
+  }
+  return `npm install -g @openai/codex`;
+}
+
+/** ~/.codex/config.toml body pointing at the gateway's /v1 responses API. */
+export function codexConfigToml(cfg: OnboardingConfig, model = CC_SWITCH_CODEX_MODEL): string {
+  const name = cfg.providerName || DEFAULT_PROVIDER;
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "") || "hypitoken";
+  const q = JSON.stringify;
+  return `model_provider = ${q(slug)}
+${model ? `model = ${q(model)}\n` : ""}model_reasoning_effort = "high"
+
+[model_providers.${slug}]
+name = ${q(name)}
+base_url = ${q(codexBaseUrl(cfg))}
+model_catalog_url = ${q(`${codexBaseUrl(cfg)}/models`)}
+wire_api = "responses"
+requires_openai_auth = false
+experimental_bearer_token = ${q(cfg.token)}
+
+[features]
+api_key_model_discovery = true`;
+}
+
+/** New-user config; credentials stay provider-scoped, preserving official sign-in. */
+export function codexConfig(cfg: OnboardingConfig, os: OnboardingOS): string {
+  const toml = codexConfigToml(cfg);
+  if (os === "Windows") {
+    return `New-Item -ItemType Directory -Force "$env:USERPROFILE\\.codex"
+Set-Content -Encoding utf8 "$env:USERPROFILE\\.codex\\config.toml" @'
+${toml}
+'@`;
+  }
+  return `mkdir -p ~/.codex
+(umask 077; cat > ~/.codex/config.toml <<'EOF'
+${toml}
+EOF
+)
+chmod 600 ~/.codex/config.toml`;
+}

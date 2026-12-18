@@ -1,0 +1,42 @@
+/auths/
+/state.json
+/state.json.tmp
+/config.yaml
+/tokens.json
+/saas.db
+/saas.db-wal
+/saas.db-shm
+/saas.db.jwt_secret
+/logs/
+/bin/
+*.log
+*.bak
+
+# Admin SPA build output & deps
+/internal/admin/web/node_modules/
+/internal/admin/web/dist/*
+!/internal/admin/web/dist/.gitkeep
+.claude/
+backups/
+/secrets/
+
+# Local-only Go workspace, used to iterate on the sibling cc-core checkout.
+# A `replace` in go.mod would do the same thing and has broken CI here before.
+go.work
+go.work.sum
+
+# Hallmark design-skill run artifacts (local tool state, not source).
+.hallmark/
+
+# Local operation records and generated artifacts
+/outputs/
+/AGENTS.md
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.pem
+*.key
+/docs/*

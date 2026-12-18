@@ -1,0 +1,446 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Rounded-geometric tech pairing. Bricolage Grotesque Variable carries
+   display + body duty via its opsize axis (small = compact, large =
+   distinctive terminals). JetBrains Mono Variable handles data. */
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Class-based dark mode. `.dark` on <html> flips the palette; system
+   preference is honored on first load by a tiny bootstrap in index.html. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Near-white, with the faintest cool tint so it's never pure #fff. */
+  --background: oklch(0.985 0.006 160);
+  --foreground: oklch(0.16 0.018 60);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.018 60);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.018 60);
+  /* Accent: petrol / deep teal — quiet in light mode, assertive on hover */
+  --primary: oklch(0.38 0.09 215);
+  --primary-foreground: oklch(0.99 0.005 85);
+  --secondary: oklch(0.96 0.008 85);
+  --secondary-foreground: oklch(0.22 0.018 60);
+  --muted: oklch(0.955 0.008 85);
+  --muted-foreground: oklch(0.38 0.014 70);
+  --accent: oklch(0.94 0.012 85);
+  --accent-foreground: oklch(0.22 0.018 60);
+  --destructive: oklch(0.52 0.18 25);
+  --destructive-foreground: oklch(0.99 0.005 85);
+  --success: oklch(0.58 0.12 150);
+  --warning: oklch(0.68 0.15 70);
+  --info: oklch(0.48 0.1 215);
+  --border: oklch(0.9 0.008 85);
+  --border-strong: oklch(0.82 0.01 85);
+  --input: oklch(0.9 0.008 85);
+  --ring: oklch(0.38 0.09 215);
+  --radius: 0.5rem;
+
+  /* Display uses larger opsize (distinctive terminals, more character).
+     Body uses smaller opsize (cleaner at 14–16px). Tailwind applies
+     font-variation-settings via class. */
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dark {
+  /* Deep teal-navy — visibly colored, never pure black. */
+  --background: oklch(0.17 0.03 215);
+  --foreground: oklch(0.94 0.008 85);
+  --card: oklch(0.19 0.013 260);
+  --card-foreground: oklch(0.94 0.008 85);
+  --popover: oklch(0.2 0.013 260);
+  --popover-foreground: oklch(0.94 0.008 85);
+  /* Phosphor green accent — terminal-era echo */
+  --primary: oklch(0.82 0.16 145);
+  --primary-foreground: oklch(0.14 0.012 260);
+  --secondary: oklch(0.25 0.014 260);
+  --secondary-foreground: oklch(0.94 0.008 85);
+  --muted: oklch(0.24 0.014 260);
+  --muted-foreground: oklch(0.76 0.014 80);
+  --accent: oklch(0.27 0.02 260);
+  --accent-foreground: oklch(0.94 0.008 85);
+  --destructive: oklch(0.68 0.2 25);
+  --destructive-foreground: oklch(0.14 0.012 260);
+  --success: oklch(0.78 0.16 145);
+  --warning: oklch(0.82 0.16 72);
+  --info: oklch(0.72 0.14 215);
+  --border: oklch(0.26 0.015 260);
+  --border-strong: oklch(0.36 0.02 260);
+  --input: oklch(0.3 0.015 260);
+  --ring: oklch(0.82 0.16 145);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-xs: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "cv11";
+
+    /* Always reserve scrollbar gutter so a route swap that swings between
+       "fits in viewport" and "needs to scroll" doesn't reflow the centered
+       max-w-7xl shell — and with it the sidebar's left edge — by ~15px.
+       Visible only when actually needed; baseline width is constant. */
+    scrollbar-gutter: stable;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Radix Dialog/Select/Popover lock scroll via react-remove-scroll, which
+     adds `margin-right: <scrollbar>px !important` to <body> on open to offset
+     the scrollbar it removes. But we reserve the gutter permanently above
+     (`scrollbar-gutter: stable`), so the gutter never collapses — that offset
+     is double-counted and visibly shoves the whole page left every time a
+     modal opens. Zero it out. The `html` prefix lifts specificity above
+     react-remove-scroll's own !important rule regardless of insertion order. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    /* Bricolage Grotesque smaller opsize for body copy */
+    font-variation-settings: "opsz" 14, "wdth" 100;
+    min-height: 100vh;
+    position: relative;
+    background-attachment: fixed;
+  }
+
+  /* Dark mode: multi-source aurora mesh (green + teal + cyan + warm) */
+  html.dark body {
+    background-image:
+      radial-gradient(ellipse 70% 50% at 8% 0%, color-mix(in oklch, var(--primary) 22%, transparent) 0%, transparent 60%),
+      radial-gradient(ellipse 55% 45% at 95% 5%, color-mix(in oklch, var(--info) 16%, transparent) 0%, transparent 65%),
+      radial-gradient(ellipse 65% 50% at 0% 100%, color-mix(in oklch, var(--info) 14%, transparent) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 45% at 100% 95%, color-mix(in oklch, var(--warning) 10%, transparent) 0%, transparent 70%),
+      conic-gradient(from 210deg at 50% 40%,
+        color-mix(in oklch, var(--primary) 4%, transparent),
+        color-mix(in oklch, var(--info) 4%, transparent),
+        transparent 60%,
+        color-mix(in oklch, var(--primary) 3%, transparent));
+  }
+
+  /* Light mode: near-white canvas with soft green-only mesh + gentle
+     concentric ripples, like a freshly laid glass plane. */
+  html:not(.dark) body {
+    background-image:
+      radial-gradient(ellipse 55% 45% at 10% 5%, color-mix(in oklch, var(--success) 14%, transparent) 0%, transparent 65%),
+      radial-gradient(ellipse 45% 40% at 95% 10%, color-mix(in oklch, var(--success) 8%, transparent) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 45% at 15% 100%, color-mix(in oklch, var(--success) 10%, transparent) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 95% 95%, color-mix(in oklch, var(--success) 7%, transparent) 0%, transparent 70%),
+      /* Ripple: three soft concentric rings fading outward */
+      radial-gradient(circle at 50% 110%,
+        transparent 0%, transparent 30%,
+        color-mix(in oklch, var(--success) 5%, transparent) 32%,
+        transparent 34%, transparent 45%,
+        color-mix(in oklch, var(--success) 4%, transparent) 47%,
+        transparent 49%, transparent 60%,
+        color-mix(in oklch, var(--success) 3%, transparent) 62%,
+        transparent 64%);
+  }
+
+  /* Fine 48px grid overlay — held under the content via z-index:0, the
+     whole app renders above it. Uses linear-gradients on a pseudo to
+     keep body's existing radials clean. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      linear-gradient(to right, color-mix(in oklch, var(--border) 35%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--border) 35%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 90% 90% at 50% 35%, black 20%, transparent 90%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 35%, black 20%, transparent 90%);
+    opacity: 0.55;
+  }
+  html.dark body::before { opacity: 0.35; }
+  body > * { position: relative; z-index: 1; }
+
+  /* Legacy .mono class used across components — rebind to var. */
+  .mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "zero", "ss01", "cv01";
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.025em;
+    /* Larger opsize for display type — more rounded, distinctive terminals */
+    font-variation-settings: "opsz" 96, "wdth" 100;
+  }
+
+  /* Utility class for display-weight Bricolage — use on font-display spans */
+  .font-display {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 96, "wdth" 100;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Hairline 1px dividers regardless of DPR. */
+  hr, .hairline {
+    border-color: var(--color-border);
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 25%, transparent);
+  }
+
+  /* A subtle uppercase eyebrow label used for section headers */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+    font-feature-settings: "tnum", "zero";
+  }
+
+  /* Tabular numbers for any mono block by default */
+  .mono, .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum", "zero";
+  }
+
+  /* Distinctive animated entry for page sections */
+  .stagger > * {
+    animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .stagger > *:nth-child(1) { animation-delay: 0.02s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.08s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.14s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.2s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.26s; }
+  .stagger > *:nth-child(6) { animation-delay: 0.32s; }
+  .stagger > *:nth-child(7) { animation-delay: 0.38s; }
+  .stagger > *:nth-child(8) { animation-delay: 0.44s; }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scrollbar refinement — visible but unobtrusive */
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--muted-foreground) 25%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ── Liquid glass ──────────────────────────────────────────────────────
+     Theme-aware frosted surface for cards/chips/nav. Adapts via tokens so it
+     reads as soft white glass in light mode and faint smoked glass in dark. */
+  .glass {
+    background: color-mix(in oklch, var(--card) 62%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    backdrop-filter: blur(14px) saturate(135%);
+    border: 1px solid color-mix(in oklch, var(--border-strong) 60%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklch, white 14%, transparent),
+      0 10px 34px -18px rgb(0 0 0 / 0.45);
+  }
+  html.dark .glass {
+    background: color-mix(in oklch, var(--card) 48%, transparent);
+    border-color: color-mix(in oklch, white 10%, transparent);
+  }
+
+  /* Over-video glass — always light-text context, independent of theme.
+     Used by the cinematic hero nav, badge, CTAs and footer columns. */
+  .glass-dark {
+    background: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+      0 12px 44px -16px rgba(0, 0, 0, 0.55);
+  }
+  .glass-dark-strong {
+    background: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    backdrop-filter: blur(30px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+      0 14px 50px -14px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Fine film grain — masks video banding and adds a tactile, filmic finish.
+     Tiled fractal-noise SVG; pair with a low container opacity. */
+  .noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  @keyframes spin-slow {
+    to { transform: rotate(360deg); }
+  }
+  .animate-spin-slow { animation: spin-slow 22s linear infinite; }
+
+  @keyframes float-y {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .animate-float { animation: float-y 6s ease-in-out infinite; }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .animate-marquee { animation: marquee var(--marquee-dur, 30s) linear infinite; }
+
+  /* Slow Ken Burns drift for the footer video — keeps the pinned scene alive
+     during the curtain reveal. Disabled for reduced motion. */
+  @keyframes kenburns {
+    0%   { transform: scale(1.05) translate(0, 0); }
+    50%  { transform: scale(1.13) translate(-1.5%, -1%); }
+    100% { transform: scale(1.05) translate(0, 0); }
+  }
+  .kenburns { animation: kenburns 28s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .kenburns { animation: none; } }
+}
+
+/* page-canvas — an opaque content layer that mirrors the body's ambient mesh
+   (viewport-anchored via fixed attachment) so it can sit *over* the pinned
+   footer for the curtain-reveal without losing the aurora background. */
+.page-canvas {
+  background-color: var(--background);
+  background-attachment: fixed;
+}
+html.dark .page-canvas {
+  background-image:
+    radial-gradient(ellipse 70% 50% at 8% 0%, color-mix(in oklch, var(--primary) 22%, transparent) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 95% 5%, color-mix(in oklch, var(--info) 16%, transparent) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 50% at 0% 100%, color-mix(in oklch, var(--info) 14%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 100% 95%, color-mix(in oklch, var(--warning) 10%, transparent) 0%, transparent 70%);
+}
+html:not(.dark) .page-canvas {
+  background-image:
+    radial-gradient(ellipse 55% 45% at 10% 5%, color-mix(in oklch, var(--success) 14%, transparent) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 40% at 95% 10%, color-mix(in oklch, var(--success) 8%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 15% 100%, color-mix(in oklch, var(--success) 10%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 95% 95%, color-mix(in oklch, var(--success) 7%, transparent) 0%, transparent 70%);
+}
+
+/* ── View Transitions ──────────────────────────────────────────────────────
+   Route changes opt in via react-router's `viewTransition` prop, which wraps
+   the DOM swap in document.startViewTransition(). The outgoing page is held
+   opaque underneath while the incoming page dissolves in on top — an opaque
+   cross-fade with no mid-transition background bleed, replacing the hard-cut
+   "flicker" between routes. The PublicLayout header is the same DOM node across
+   navigations (it lives outside the swapped <Outlet/>), so on pricing↔docs↔
+   status it doesn't move at all; only the content dissolves. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: none; /* held opaque beneath the incoming snapshot */
+  }
+  ::view-transition-new(root) {
+    animation: vt-page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Honour reduced-motion: swap instantly, no dissolve. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* ── Admin backdrop orbs ──────────────────────────────────────────────────
+   Very slow translate-only drift for AdminBackdrop's ambient orbs. Translate
+   only (no filter/opacity animation) keeps them compositor-cheap while the
+   panel polls every 15s; frozen under reduced motion. */
+@keyframes admin-orbit {
+  0%   { transform: translate(0, 0); }
+  33%  { transform: translate(4rem, -3rem); }
+  66%  { transform: translate(-3rem, 2.5rem); }
+  100% { transform: translate(0, 0); }
+}
+.admin-orb {
+  animation: admin-orbit 60s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-orb { animation: none; }
+}

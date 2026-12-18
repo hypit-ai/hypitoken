@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.25"
+          cache: true
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Build admin SPA
+        run: make web
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: go vet ./...
+
+  lint-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.25"
+          cache: true
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      # golangci-lint runs the Go typechecker, which evaluates the
+      # //go:embed all:web/dist directive in internal/admin/admin.go. Build
+      # the SPA first so that embed pattern resolves (mirrors the build job).
+      - name: Build admin SPA
+        run: make web
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.12.2
+
+  lint-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install admin SPA deps
+        run: cd internal/admin/web && bun install --frozen-lockfile
+      - name: Biome check
+        run: cd internal/admin/web && bun run lint
